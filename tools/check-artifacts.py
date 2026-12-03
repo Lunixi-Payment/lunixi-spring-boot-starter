@@ -30,7 +30,10 @@ for suffix in ("", "-sources", "-javadoc"):
         if not suffix:
             assert "com/lunixi/spring/JdbcLedgerStore.class" in names
             key = "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"
-            assert archive.read(key).decode().strip() == "com.lunixi.spring.LunixiAutoConfiguration"
+            assert archive.read(key).decode().split() == [
+                "com.lunixi.spring.LunixiAutoConfiguration",
+                "com.lunixi.spring.wallet.LunixiWalletCustomerSessionAutoConfiguration",
+            ]
             assert "META-INF/spring-configuration-metadata.json" in names
 pom = ET.parse(root / "build/publications/starter/pom-default.xml").getroot()
 ns = {"p": "http://maven.apache.org/POM/4.0.0"}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2 — 2026-12-03
+
+- Same features as 2.1.1, which was tagged but not published to Maven Central: its CI artifact check still expected only `LunixiAutoConfiguration` in `AutoConfiguration.imports` and rejected the wallet customer-session auto-configuration added in 2.1.0. The check now expects both entries.
+
 ## 2.1.1 — 2026-12-03
 
 - Same features as 2.1.0, which was tagged but not published to Maven Central: its CI could not fetch the SDK because the reviewed SDK source pin still pointed at Java SDK 2.0.1. The pin (`tools/sdk-source.json`) now names the public Java SDK 2.3.0 commit and its archive checksum.
