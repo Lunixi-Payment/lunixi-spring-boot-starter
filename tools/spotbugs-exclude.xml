@@ -5,4 +5,10 @@
        SDK profile; this SPI is never bound from browser input or read as a live URL source. -->
   <Match><Class name="com.lunixi.spring.LunixiProperties"/><Method name="getAllowedOrigins"/><Bug pattern="EI_EXPOSE_REP"/></Match>
   <Match><Class name="com.lunixi.spring.LunixiProperties"/><Method name="setAllowedOrigins"/><Bug pattern="EI_EXPOSE_REP2"/></Match>
+  <!-- The nested lunixi.wallet.customer-session binding bean has no setter: Spring binds into the
+       instance this getter returns, so it must be the live object (same mutable binding bean as above). -->
+  <Match><Class name="com.lunixi.spring.LunixiProperties$Wallet"/><Method name="getCustomerSession"/><Bug pattern="EI_EXPOSE_REP"/></Match>
+  <!-- WalletCustomers hands out the application's shared token store bean on purpose (clear a
+       customer's session after a revoke); it holds no state of WalletCustomers itself. -->
+  <Match><Class name="com.lunixi.spring.wallet.WalletCustomers"/><Method name="tokenStore"/><Bug pattern="EI_EXPOSE_REP"/></Match>
 </FindBugsFilter>

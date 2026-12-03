@@ -66,6 +66,46 @@ lunixi:
 
 Register your business merchant identity in the server-owned `OrderSnapshot`; the starter does not invent a merchant ID property or infer browser ownership. Custom `LunixiClient`, `TokenStore`, `HttpTransport`, `LedgerStore` and other documented bean types can replace corresponding defaults. Network retries default to zero in the starter. Configuration diagnostics redact credential values.
 
+## Wallet customer sessions
+
+> Needs Java SDK 2.3.0 (not released yet); the gateway routes are not live yet.
+
+Open a merchant-vouched wallet session for a signed-in customer and call that customer's own wallet routes from your server. The key needs `wallet:customer-session:create` and `wallet:enduser:read`. The starter adds no endpoints; your application builds the screens. It needs a `CacheManager` bean (use one shared by every instance and that keeps entries until evicted, for example Redis):
+
+```yaml
+lunixi:
+  wallet:
+    customer-session:
+      enabled: true
+      client-label: Example Store                    # shown in the code message, 2-64 characters
+      encryption-key: ${LUNIXI_WALLET_SESSION_KEY}   # base64 of a separate random 32-byte key
+      client-instance-id: ${LUNIXI_WALLET_CLIENT_INSTANCE_ID:}
+      # client-instance-id-file: lunixi/wallet-client-instance-id
+      # refresh-skew: 30s       # 0-600 s
+      # cache-name: lunixi-wallet-customer-sessions
+      # lock-stripes: 64
+```
+
+```java
+Map<String, Object> target = customers.target(programId, externalCustomerId);
+Map<String, Object> start = customers.sessions().start(customers.startRequest(target, "tr"), idempotencyKey);
+Map<String, Object> answer = new LinkedHashMap<>(target);
+answer.put("challengeId", start.get("challengeId"));
+answer.put("code", code);
+customers.portal(customerKey).saveSession(customers.sessions().complete(answer));
+Map<String, Object> balances = customers.portal(customerKey).getBalances();
+```
+
+| Bean | Default | Replace with your own bean when |
+|---|---|---|
+| `WalletCustomerTokenStore` | `CacheWalletCustomerTokenStore`: the cache `cache-name`, AES-256-GCM sealed (customer-key hash as associated data), keyed by the customer key's SHA-256, evicted after the refresh token expires | you keep sessions elsewhere (database) |
+| `WalletCustomerRecordCipher` | `AesGcmWalletCustomerRecordCipher` from `encryption-key` | you use KMS / Vault transit |
+| `WalletCustomerSessionLock` | `StripedWalletCustomerSessionLock`: `ReentrantLock` stripes, one JVM | several instances share the store: a distributed lock (database row, Redis, `LockRegistry`) |
+| `WalletClientInstanceId` | `client-instance-id`, or a random id created once in `client-instance-id-file` (never derived from the domain) | |
+| `WalletCustomers` | `target()`, `startRequest()`, `clientLabel()`, `sessions()`, `portal(customerKey)` | |
+
+`customerKey` is your own stable id of the signed-in customer, never request input. A refresh token is single-use: the SDK refreshes one at a time per customer in the JVM and runs the refresh under `WalletCustomerSessionLock`, so it is never sent twice. Several instances must share one configured `client-instance-id` and a distributed lock. Clearing the cache or changing the key signs customers out. `portal(customerKey).forgetSession()` is your sign-out; `sessions().revoke(target)` revokes this installation's access.
+
 ## Explicit schema and native transaction contract
 
 `JdbcLedgerStore` inspects the configured DataSource and opens the transaction manager for **that exact DataSource**. Dialect paths exist for H2, PostgreSQL and MySQL/MariaDB; local/native acceptance verifies H2 and MariaDB 11. Validate exact production driver/schema/dialect behavior before deploying another database. MySQL/MariaDB native order tables and extension tables must be InnoDB; the starter creates only its own tables as InnoDB when explicitly asked and never migrates native engines.

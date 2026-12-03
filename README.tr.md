@@ -91,6 +91,14 @@ Gateway tam HTTPS origin ve açık operatör allowlist'i ister; userinfo/path/qu
 
 Merchant kimliğini sunucudaki `OrderSnapshot` içine kayıtlı siparişten verin; starter müşteri/mağaza sahipliğini tarayıcıdan çıkarmaz. İlgili özel bean'ler varsayılan `LunixiClient`, `TokenStore`, `HttpTransport`, `LedgerStore` ve diğer yapılandırmaları değiştirebilir. Starter'da ağ tekrarları sıfırdır. Yapılandırmanın metin tanısı anahtar değerlerini gizler.
 
+## Cüzdan müşteri oturumu
+
+> Java SDK 2.3.0 gerekir (henüz yayınlanmadı); gateway uçları henüz canlıda değil.
+
+Oturum açmış müşteriniz için merchant onaylı cüzdan oturumu açar, müşterinin kendi cüzdan uçlarını sunucunuzdan çağırırsınız. Anahtar `wallet:customer-session:create` ve `wallet:enduser:read` izinlerini ister. Starter uç (endpoint) eklemez. `lunixi.wallet.customer-session.enabled=true` ile açılır ve bir `CacheManager` bean'i ister (bütün örneklerin paylaştığı, kaydı silinene kadar tutan bir önbellek, ör. Redis). Ayarlar: `client-label` (kod iletisinde görünen mağaza adı), `encryption-key` (ayrı rastgele 32 baytın base64 değeri), `client-instance-id` (boşsa `client-instance-id-file` dosyasında bir kez üretilir, alan adından türetilmez), `refresh-skew` (varsayılan 30 sn), `cache-name`, `lock-stripes`.
+
+Varsayılan bean'ler: `CacheWalletCustomerTokenStore` (AES-256-GCM ile şifreli, müşteri anahtarının SHA-256 özetiyle anahtarlanır), `AesGcmWalletCustomerRecordCipher`, `StripedWalletCustomerSessionLock` (tek JVM) ve `WalletCustomers` (`target()`, `startRequest()`, `sessions()`, `portal(customerKey)`). Her biri kendi bean'inizle değiştirilebilir; birden çok örnek aynı depoyu paylaşıyorsa dağıtık bir `WalletCustomerSessionLock` ve ortak bir `client-instance-id` verin. Tek kullanımlık yenileme jetonu iki kez gönderilmez. Önbelleği temizlemek ya da anahtarı değiştirmek müşterilerin oturumunu kapatır.
+
 ## Açık şema kurulumu ve transaction
 
 JDBC ledger tam aynı DataSource'un Spring transaction yöneticisini ister. H2, PostgreSQL ve MySQL/MariaDB için SQL yolları vardır; yerel kabul H2 ve MariaDB 11 üzerinde yapılır. Diğer sürücü/diyalektleri üretim şemanızla ayrıca doğrulayın. MySQL/MariaDB yerel sipariş ve eklenti tablolarının tamamı InnoDB olmalıdır. Açık `install()` yalnız kendi tablolarını InnoDB oluşturur; mevcut yerel motorları değiştirmez.

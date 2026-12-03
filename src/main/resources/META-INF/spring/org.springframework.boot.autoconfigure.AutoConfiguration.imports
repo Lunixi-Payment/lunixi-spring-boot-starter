@@ -1,1 +1,2 @@
 com.lunixi.spring.LunixiAutoConfiguration
+com.lunixi.spring.wallet.LunixiWalletCustomerSessionAutoConfiguration

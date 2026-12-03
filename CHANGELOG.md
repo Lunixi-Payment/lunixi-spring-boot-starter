@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 — 2026-12-03
+
+- Built on Java SDK 2.3.0 (`lunixiSdkVersion`; not released yet, so `tools/sdk-source.json` still pins 2.0.1 and the source bootstrap fails until the SDK is published and the pin is reviewed). The gateway routes are not live yet.
+- Wallet customer sessions, opt-in with `lunixi.wallet.customer-session.enabled=true` (`LunixiWalletCustomerSessionAutoConfiguration`): `CacheWalletCustomerTokenStore` (the SDK's `WalletCustomerTokenStore` on a cache of the application's `CacheManager`, AES-256-GCM via `AesGcmWalletCustomerRecordCipher` with the customer-key hash as associated data, keyed by the customer key's SHA-256, evicted after the refresh token expires), `WalletCustomerSessionLock` SPI with the in-JVM `StripedWalletCustomerSessionLock` (declare a distributed one for several instances), `WalletClientInstanceId` (configured, or a random id created once in a file; never derived from the domain) and `WalletCustomers` (`target()`, `startRequest()`, `clientLabel()`, `sessions()`, `portal(customerKey)`). Every bean backs off to an application bean. Properties `lunixi.wallet.customer-session.*`: `enabled`, `client-instance-id`, `client-instance-id-file`, `client-label`, `refresh-skew` (30 s), `cache-name`, `encryption-key`, `lock-stripes` (64). No endpoints are added.
+
 ## 2.0.0 — 2026-11-21
 
 - **Breaking:** built on Java SDK 2.0.1. Payment requests require the order details (buyer, billing address, at least one basket item; shipping address for a `PHYSICAL` item): `CommerceService.start` refuses an `OrderSnapshot` without them (`withOrderDetails(...)`), and the SDK's payment calls on the injected `LunixiClient` check them before sending. See the Java SDK 2.0.0 changelog.
