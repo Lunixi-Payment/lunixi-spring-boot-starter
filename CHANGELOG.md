@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 — 2026-12-03
+
+- Same features as 2.1.0, which was tagged but not published to Maven Central: its CI could not fetch the SDK because the reviewed SDK source pin still pointed at Java SDK 2.0.1. The pin (`tools/sdk-source.json`) now names the public Java SDK 2.3.0 commit and its archive checksum.
+
 ## 2.1.0 — 2026-12-03
 
 - Built on Java SDK 2.3.0 (`lunixiSdkVersion`; not released yet, so `tools/sdk-source.json` still pins 2.0.1 and the source bootstrap fails until the SDK is published and the pin is reviewed). The gateway routes are not live yet.
