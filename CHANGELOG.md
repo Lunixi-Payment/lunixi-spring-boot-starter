@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3 — 2026-12-03
+
+- Built on Java SDK 2.3.1 (same library as 2.3.0; `tools/sdk-source.json` pins its public commit and archive checksum). 2.1.2 was tagged but not published to Maven Central: the publish workflow's upload request had no `User-Agent`, and Cloudflare in front of the Central Portal answers such requests with HTTP 403. The upload now sends one.
+
 ## 2.1.2 — 2026-12-03
 
 - Same features as 2.1.1, which was tagged but not published to Maven Central: its CI artifact check still expected only `LunixiAutoConfiguration` in `AutoConfiguration.imports` and rejected the wallet customer-session auto-configuration added in 2.1.0. The check now expects both entries.

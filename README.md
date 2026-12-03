@@ -68,7 +68,7 @@ Register your business merchant identity in the server-owned `OrderSnapshot`; th
 
 ## Wallet customer sessions
 
-> Needs Java SDK 2.3.0 (not released yet); the gateway routes are not live yet.
+> Needs Java SDK 2.3.1.
 
 Open a merchant-vouched wallet session for a signed-in customer and call that customer's own wallet routes from your server. The key needs `wallet:customer-session:create` and `wallet:enduser:read`. The starter adds no endpoints; your application builds the screens. It needs a `CacheManager` bean (use one shared by every instance and that keeps entries until evicted, for example Redis):
 

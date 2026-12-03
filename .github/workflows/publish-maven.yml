@@ -369,7 +369,9 @@ jobs:
 
           def call(method, path, body=b'', content_type=None):
               connection = http.client.HTTPSConnection('central.sonatype.com', timeout=120)
-              headers = {'Authorization': 'Bearer ' + authorization, 'Content-Length': str(len(body))}
+              # Cloudflare in front of the Central Portal answers 403 to requests without a User-Agent.
+              headers = {'Authorization': 'Bearer ' + authorization, 'Content-Length': str(len(body)),
+                         'User-Agent': 'lunixi-maven-release/' + version + ' (+https://github.com/Lunixi-Payment)'}
               if content_type:
                   headers['Content-Type'] = content_type
               try:

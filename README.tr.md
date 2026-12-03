@@ -93,7 +93,7 @@ Merchant kimliğini sunucudaki `OrderSnapshot` içine kayıtlı siparişten veri
 
 ## Cüzdan müşteri oturumu
 
-> Java SDK 2.3.0 gerekir (henüz yayınlanmadı); gateway uçları henüz canlıda değil.
+> Java SDK 2.3.1 gerekir.
 
 Oturum açmış müşteriniz için merchant onaylı cüzdan oturumu açar, müşterinin kendi cüzdan uçlarını sunucunuzdan çağırırsınız. Anahtar `wallet:customer-session:create` ve `wallet:enduser:read` izinlerini ister. Starter uç (endpoint) eklemez. `lunixi.wallet.customer-session.enabled=true` ile açılır ve bir `CacheManager` bean'i ister (bütün örneklerin paylaştığı, kaydı silinene kadar tutan bir önbellek, ör. Redis). Ayarlar: `client-label` (kod iletisinde görünen mağaza adı), `encryption-key` (ayrı rastgele 32 baytın base64 değeri), `client-instance-id` (boşsa `client-instance-id-file` dosyasında bir kez üretilir, alan adından türetilmez), `refresh-skew` (varsayılan 30 sn), `cache-name`, `lock-stripes`.
 
